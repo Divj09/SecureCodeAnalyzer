@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEUX - Ultimate Code Security Suite</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- CodeMirror -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/material-darker.min.css">
+
+    <style>
+        /* ============================================
+           ROOT VARIABLES & RESET
+           ============================================ */
+        :root {
+            --primary: #00f5ff;
+            --secondary: #7c3aed;
+            --accent: #f472b6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark-1: #0a0a0f;
+            --dark-2: #12121a;
+            --dark-3: #1a1a2e;
+            --dark-4: #252540;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --glow-primary: 0 0 30px rgba(0, 245, 255, 0.4);
+            --glow-secondary: 0 0 30px rgba(124, 58, 237, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark-1);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ============================================
+           ANIMATED BACKGROUND
+           ============================================ */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 245, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(244, 114, 182, 0.1) 0%, transparent 40%);
+            animation: bgRotate 30s linear infinite;
+        }
+
+        @keyframes bgRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: float 15s infinite;
+            opacity: 0.5;
+        }
+
+        .particle:nth-child(1) { left: 10%; animation-delay: 0s; animation-duration: 20s; }
+        .particle:nth-child(2) { left: 20%; animation-delay: 2s; animation-duration: 18s; }
+        .particle:nth-child(3) { left: 30%; animation-delay: 4s; animation-duration: 22s; }
+        .particle:nth-child(4) { left: 40%; animation-delay: 1s; animation-duration: 16s; }
+        .particle:nth-child(5) { left: 50%; animation-delay: 3s; animation-duration: 24s; }
+        .particle:nth-child(6) { left: 60%; animation-delay: 5s; animation-duration: 19s; }
+        .particle:nth-child(7) { left: 70%; animation-delay: 2.5s; animation-duration: 21s; }
+        .particle:nth-child(8) { left: 80%; animation-delay: 1.5s; animation-duration: 17s; }
+        .particle:nth-child(9) { left: 90%; animation-delay: 4.5s; animation-duration: 23s; }
+        .particle:nth-child(10) { left: 15%; animation-delay: 3.5s; animation-duration: 25s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.5; transform: scale(1); }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) scale(0); opacity: 0; }
+        }
+
+        .grid-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-image: 
+                linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+
+        /* ============================================
+           HEADER / NAVBAR
+           ============================================ */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .navbar-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: var(--glow-primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 245, 255, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(0, 245, 255, 0.8); }
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+            padding: 0.5rem 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* ============================================
+           BUTTONS
+           ============================================ */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #00c8d4);
+            color: var(--dark-1);
+            box-shadow: 0 4px 15px rgba(0, 245, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 245, 255, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), #9333ea);
+            color: white;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.5);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--dark-1);
+            transform: translateY(-3px);
+        }
+
+        .btn-glass {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+        }
+
+        /* ============================================
+           HERO SECTION
+           ============================================ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8rem 2rem 4rem;
+            position: relative;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .hero-badge i {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .hero-title .gradient-text {
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease-out 0.8s both;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 4rem;
+            justify-content: center;
+            margin-top: 4rem;
+            animation: fadeInUp 1s ease-out 1s both;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* ============================================
+           TOOLS SECTION
+           ============================================ */
+        .tools-section {
+            padding: 6rem 2rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .tool-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.3),
+                0 0 30px rgba(0, 245, 255, 0.1);
+        }
+
+        .tool-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .tool-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .tool-icon.analyzer { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .tool-icon.tokenizer { background: linear-gradient(135deg, var(--primary), #0ea5e9); }
+        .tool-icon.formatter { background: linear-gradient(135deg, var(--secondary), #a855f7); }
+        .tool-icon.converter { background: linear-gradient(135deg, var(--success), #34d399); }
+        .tool-icon.metrics { background: linear-gradient(135deg, var(--warning), #fbbf24); }
+        .tool-icon.obfuscator { background: linear-gradient(135deg, var(--accent), #f472b6); }
+
+        .tool-card h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .tool-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tool-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .tool-status.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .tool-status.coming-soon {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        /* ============================================
+           MAIN WORKSPACE
+           ============================================ */
+        .workspace {
+            padding: 4rem 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .workspace-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .workspace-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .workspace-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .custom-select {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            background: var(--dark-3);
+            color: var(--primary);
+            border: 1px solid var(--glass-border);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .custom-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 245, 255, 0.2);
+        }
+
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1200px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .editor-panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .editor-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .editor-panel-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+        }
+
+        .editor-panel-title i {
+            color: var(--primary);
+        }
+
+        .editor-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .editor-tab {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid transparent;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .editor-tab.active {
+            background: var(--primary);
+            color: var(--dark-1);
+        }
+
+        .editor-tab:hover:not(.active) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .code-editor-wrapper {
+            height: 500px;
+        }
+
+        .CodeMirror {
+            height: 100% !important;
+            font-family: 'JetBrains Mono', monospace !important;
+            font-size: 14px !important;
+            background: transparent !important;
+        }
+
+        .results-panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .results-content {
+            padding: 1.5rem;
+            height: 500px;
+            overflow-y: auto;
+        }
+
+        .results-placeholder {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .results-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .converted-result-container {
+            padding: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .converted-code-block {
+            background: #0a0a0f;
+            color: #d1d1d1;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--secondary);
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            margin-bottom: 20px;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .stats-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .stat-card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+        }
+
+        .stat-card-icon.total { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .stat-card-icon.high { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .stat-card-icon.medium { background: linear-gradient(135deg, #fa709a, #fee140); }
+        .stat-card-icon.low { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+
+        .stat-card-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-card-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .vulnerability-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .vuln-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-left: 4px solid;
+            border-radius: 8px;
+            padding: 1.25rem;
+            transition: all 0.3s;
+        }
+
+        .vuln-item:hover {
+            transform: translateX(5px);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .vuln-item.high { border-color: var(--danger); }
+        .vuln-item.medium { border-color: var(--warning); }
+        .vuln-item.low { border-color: #3b82f6; }
+
+        .vuln-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+
+        .vuln-type {
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .severity-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .severity-badge.high {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .severity-badge.medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .severity-badge.low {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .vuln-line {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .vuln-description {
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .vuln-suggestion {
+            background: rgba(0, 245, 255, 0.1);
+            border-left: 3px solid var(--primary);
+            padding: 0.75rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .vuln-suggestion strong {
+            color: var(--primary);
+        }
+
+        .success-state {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--success), #34d399);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 1.5rem;
+            animation: successPulse 2s infinite;
+        }
+
+        @keyframes successPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); }
+        }
+
+        .success-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--success);
+        }
+
+        .success-state p {
+            color: var(--text-secondary);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 15, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 9999;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .cyber-loader {
+            width: 80px;
+            height: 80px;
+            position: relative;
+        }
+
+        .cyber-loader::before,
+        .cyber-loader::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 3px solid transparent;
+            border-radius: 50%;
+        }
+
+        .cyber-loader::before {
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        .cyber-loader::after {
+            border-bottom-color: var(--secondary);
+            animation: spin 1s linear infinite reverse;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 2rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--primary);
+            animation: loadingBlink 1s infinite;
+        }
+
+        @keyframes loadingBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 10000;
+        }
+
+        .toast {
+            background: var(--dark-3);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 300px;
+            transform: translateX(400px);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            margin-bottom: 0.5rem;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--danger); }
+        .toast.warning { border-color: var(--warning); }
+
+        .toast-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .toast.success .toast-icon { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .toast.error .toast-icon { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+        .toast.warning .toast-icon { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+
+        .toast-message {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .toast-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .footer {
+            background: var(--dark-2);
+            border-top: 1px solid var(--glass-border);
+            padding: 4rem 2rem 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+        }
+
+        .footer-section h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 3rem auto 0;
+            padding-top: 2rem;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--dark-4);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .navbar-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .nav-links {
+                display: none;
+            }
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            .hero-stats {
+                flex-direction: column;
+                gap: 2rem;
+            }
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-animation"></div>
+    <div class="grid-lines"></div>
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="#" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <span class="logo-text">DELU</span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#tools">Tools</a></li>
+                <li><a href="#workspace">Analyzer</a></li>
+                <li><a href="#docs">Docs</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            
+            <div class="nav-buttons">
+                <button class="btn btn-glass" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="btn btn-primary" onclick="scrollToWorkspace()">
+                    <i class="fas fa-rocket"></i> Get Started
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-circle"></i>
+                <span>Compiler Design Project 2024</span>
+            </div>
+            
+            <h1 class="hero-title">
+                Ultimate <span class="gradient-text">Code Security</span><br>
+                Analysis Suite
+            </h1>
+            
+            <p class="hero-subtitle">
+                Detect vulnerabilities, analyze code patterns, and secure your applications 
+                with our powerful static analysis tools powered by compiler design principles.
+            </p>
+            
+            <div class="hero-buttons">
+                <button class="btn btn-primary btn-lg" onclick="scrollToWorkspace()">
+                    <i class="fas fa-search"></i> Start Analyzing
+                </button>
+                <button class="btn btn-outline btn-lg" onclick="loadExample('vulnerable')">
+                    <i class="fas fa-bug"></i> Try Demo
+                </button>
+                <a href="#tools" class="btn btn-glass btn-lg">
+                    <i class="fas fa-th-large"></i> View All Tools
+                </a>
+            </div>
+            
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-number">7+</span>
+                    <span class="stat-label">Security Rules</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">100%</span>
+                    <span class="stat-label">Open Source</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">C/C++</span>
+                    <span class="stat-label">Languages</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">Real-time</span>
+                    <span class="stat-label">Analysis</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tools-section" id="tools">
+        <div class="section-header">
+            <h2 class="section-title">🛠️ Powerful Security Tools</h2>
+            <p class="section-subtitle">Everything you need to secure your code in one place</p>
+        </div>
+        
+        <div class="tools-grid">
+            <div class="tool-card" onclick="selectTool('analyzer')">
+                <div class="tool-icon analyzer"><i class="fas fa-shield-virus"></i></div>
+                <h3>Security Analyzer</h3>
+                <p>Detect buffer overflows, SQL injection, hardcoded credentials, and more security vulnerabilities.</p>
+                <span class="tool-status active"><i class="fas fa-check-circle"></i> Active</span>
+            </div>
+            <div class="tool-card" onclick="selectTool('tokenizer')">
+                <div class="tool-icon tokenizer"><i class="fas fa-code"></i></div>
+                <h3>Lexical Analyzer</h3>
+                <p>Tokenize source code and visualize lexical analysis process with detailed token information.</p>
+                <span class="tool-status active"><i class="fas fa-check-circle"></i> Active</span>
+            </div>
+            <div class="tool-card" onclick="selectTool('formatter')">
+                <div class="tool-icon formatter"><i class="fas fa-indent"></i></div>
+                <h3>Code Formatter</h3>
+                <p>Automatically format and beautify your C/C++ code with proper indentation and styling.</p>
+                <span class="tool-status active"><i class="fas fa-check-circle"></i> Active</span>
+            </div>
+            <div class="tool-card" onclick="selectTool('converter')">
+                <div class="tool-icon converter"><i class="fas fa-exchange-alt"></i></div>
+                <h3>Code Converter</h3>
+                <p>Convert code between different languages. C to Python, C++ to Java, and more.</p>
+                <span class="tool-status active"><i class="fas fa-check-circle"></i> Active</span>
+            </div>
+            <div class="tool-card" onclick="selectTool('metrics')">
+                <div class="tool-icon metrics"><i class="fas fa-chart-bar"></i></div>
+                <h3>Code Metrics</h3>
+                <p>Analyze code complexity, lines of code, function count, and other important metrics.</p>
+                <span class="tool-status active"><i class="fas fa-check-circle"></i> Active</span>
+            </div>
+            <div class="tool-card" onclick="selectTool('obfuscator')">
+                <div class="tool-icon obfuscator"><i class="fas fa-mask"></i></div>
+                <h3>Code Obfuscator</h3>
+                <p>Obfuscate your code to protect intellectual property and prevent reverse engineering.</p>
+                <span class="tool-status coming-soon"><i class="fas fa-clock"></i> Coming Soon</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="workspace" id="workspace">
+        <div class="workspace-header">
+            <h2 class="workspace-title">
+                <i class="fas fa-terminal"></i>
+                <span id="currentToolName">Security Analyzer</span>
+            </h2>
+            
+            <div class="workspace-actions">
+                <select id="targetLang" class="custom-select">
+                    <option value="python">Python</option>
+                    <option value="java">Java (Soon)</option>
+                    <option value="cpp">C++ (Soon)</option>
+                </select>
+                <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeCode()">
+                    <i class="fas fa-search"></i> Analyze
+                </button>
+                <button class="btn btn-secondary" id="convertBtn" onclick="convertCode()">
+                    <i class="fas fa-exchange-alt"></i> Convert
+                </button>
+                <button class="btn btn-secondary" onclick="loadExample('vulnerable')">
+                    <i class="fas fa-bug"></i> Vulnerable Example
+                </button>
+                <button class="btn btn-success" onclick="loadExample('secure')">
+                    <i class="fas fa-check"></i> Secure Example
+                </button>
+                <label class="btn btn-glass">
+                    <i class="fas fa-upload"></i> Upload File
+                    <input type="file" id="fileUpload" accept=".c,.cpp,.h,.cc" hidden onchange="handleFileUpload(event)">
+                </label>
+                <button class="btn btn-glass" onclick="clearEditor()">
+                    <i class="fas fa-eraser"></i> Clear
+                </button>
+                <button class="btn btn-outline" id="downloadBtn" onclick="downloadReport()">
+                    <i class="fas fa-download"></i> Download Report
+                </button>
+            </div>
+        </div>
+        
+        <div class="stats-cards" id="statsCards" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-card-icon total"><i class="fas fa-list"></i></div>
+                <span class="stat-card-value" id="statTotal">0</span>
+                <span class="stat-card-label">Total Issues</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon high"><i class="fas fa-exclamation-circle"></i></div>
+                <span class="stat-card-value" id="statHigh">0</span>
+                <span class="stat-card-label">High Severity</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon medium"><i class="fas fa-exclamation-triangle"></i></div>
+                <span class="stat-card-value" id="statMedium">0</span>
+                <span class="stat-card-label">Medium Severity</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon low"><i class="fas fa-info-circle"></i></div>
+                <span class="stat-card-value" id="statLow">0</span>
+                <span class="stat-card-label">Low Severity</span>
+            </div>
+        </div>
+        
+        <div class="editor-container">
+            <div class="editor-panel">
+                <div class="editor-panel-header">
+                    <div class="editor-panel-title"><i class="fas fa-file-code"></i><span>Source Code</span></div>
+                    <div class="editor-tabs"><button class="editor-tab active">main.c</button></div>
+                </div>
+                <div class="code-editor-wrapper"><textarea id="codeEditor"></textarea></div>
+            </div>
+            <div class="results-panel">
+                <div class="results-header">
+                    <div class="editor-panel-title"><i class="fas fa-clipboard-check"></i><span>Analysis Results</span></div>
+                </div>
+                <div class="results-content" id="resultsContent">
+                    <div class="results-placeholder">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>Ready to Analyze</h3>
+                        <p>Paste your code and click "Analyze" to detect vulnerabilities</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer" id="about">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>SecureCode Pro</h4>
+                <p style="color: var(--text-secondary);">A powerful static code analysis tool built using compiler design principles.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Tools</h4>
+                <ul class="footer-links">
+                    <li><a href="#workspace">Security Analyzer</a></li>
+                    <li><a href="#workspace">Lexical Analyzer</a></li>
+                    <li><a href="#workspace">Code Formatter</a></li>
+                    <li><a href="#workspace">Code Metrics</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Resources</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Documentation</a></li>
+                    <li><a href="#">API Reference</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Technologies</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Python & Flask</a></li>
+                    <li><a href="#">Compiler Theory</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 SecureCode Pro | University Compiler Design Project</p>
+        </div>
+    </footer>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="cyber-loader"></div>
+        <p class="loading-text">Processing Code...</p>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/clike/clike.min.js"></script>
+
+    <script>
+        let editor;
+        let currentReport = '';
+        let currentTool = 'analyzer';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initEditor();
+            initEventListeners();
+        });
+
+        function initEditor() {
+            editor = CodeMirror.fromTextArea(document.getElementById('codeEditor'), {
+                mode: 'text/x-csrc',
+                theme: 'material-darker',
+                lineNumbers: true,
+                autoCloseBrackets: true,
+                matchBrackets: true,
+                indentUnit: 4,
+                tabSize: 4,
+                lineWrapping: true,
+                extraKeys: { "Ctrl-Enter": analyzeCode }
+            });
+            editor.setSize('100%', '100%');
+            editor.setValue(`// Paste your C/C++ code here\n\n#include <stdio.h>\n\nint main() {\n    printf("Hello, World!\\n");\n    return 0;\n}`);
+        }
+
+        function initEventListeners() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) target.scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+        }
+
+        function selectTool(tool) {
+            currentTool = tool;
+            const toolNames = {
+                'analyzer': 'Security Analyzer',
+                'tokenizer': 'Lexical Analyzer',
+                'formatter': 'Code Formatter',
+                'converter': 'Code Converter',
+                'metrics': 'Code Metrics',
+                'obfuscator': 'Code Obfuscator'
+            };
+            document.getElementById('currentToolName').textContent = toolNames[tool];
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            if (tool === 'analyzer') analyzeBtn.innerHTML = '<i class="fas fa-shield-virus"></i> Analyze';
+            else if (tool === 'tokenizer') analyzeBtn.innerHTML = '<i class="fas fa-code"></i> Tokenize';
+            else if (tool === 'formatter') analyzeBtn.innerHTML = '<i class="fas fa-indent"></i> Format';
+            else if (tool === 'metrics') analyzeBtn.innerHTML = '<i class="fas fa-chart-bar"></i> Calculate';
+            else analyzeBtn.innerHTML = '<i class="fas fa-cogs"></i> Process';
+            scrollToWorkspace();
+            if (tool === 'obfuscator') showToast('Coming Soon', 'This feature is under development!', 'warning');
+        }
+
+        function scrollToWorkspace() {
+            document.getElementById('workspace').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function analyzeCode() {
+            const code = editor.getValue().trim();
+            if (!code) {
+                showToast('Error', 'Please enter some code', 'error');
+                return;
+            }
+            showLoading(true);
+            try {
+                let endpoint = '/analyze';
+                if (currentTool === 'tokenizer') endpoint = '/tokenize';
+                else if (currentTool === 'formatter') endpoint = '/format';
+                else if (currentTool === 'metrics') endpoint = '/metrics';
+                
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: code })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    if (currentTool === 'analyzer') displaySecurityResults(data);
+                    else if (currentTool === 'tokenizer') displayTokenizerResults(data);
+                    else if (currentTool === 'formatter') {
+                        editor.setValue(data.formatted_code);
+                        showToast('Success', 'Code formatted!', 'success');
+                    } else if (currentTool === 'metrics') displayMetricsResults(data);
+                } else {
+                    showToast('Error', data.error || 'Analysis failed', 'error');
+                }
+            } catch (error) {
+                showToast('Error', 'Server error occurred', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function convertCode() {
+            const code = editor.getValue().trim();
+            const targetLang = document.getElementById('targetLang').value;
+            if (!code) {
+                showToast('Error', 'Please enter some code to convert', 'error');
+                return;
+            }
+            showLoading(true);
+            try {
+                const response = await fetch('/convert', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: code, target_lang: targetLang })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    const resultsContent = document.getElementById('resultsContent');
+                    document.getElementById('statsCards').style.display = 'none';
+                    resultsContent.innerHTML = `
+                        <div class="converted-result-container">
+                            <h3 style="color: var(--primary); margin-bottom: 15px;">
+                                <i class="fas fa-code"></i> Converted to ${targetLang.toUpperCase()}
+                            </h3>
+                            <pre class="converted-code-block"><code>${data.converted_code}</code></pre>
+                            <button onclick="location.reload()" class="btn btn-primary" style="margin-top: 20px;">
+                                <i class="fas fa-arrow-left"></i> Back to Analyzer
+                            </button>
+                        </div>
+                    `;
+                    showToast('Success', 'Code converted successfully!', 'success');
+                } else {
+                    showToast('Error', data.error || 'Conversion failed', 'error');
+                }
+            } catch (error) {
+                showToast('Error', 'An error occurred during conversion', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displaySecurityResults(data) {
+            const statsCards = document.getElementById('statsCards');
+            const resultsContent = document.getElementById('resultsContent');
+            statsCards.style.display = 'grid';
+            document.getElementById('statTotal').textContent = data.statistics.total;
+            document.getElementById('statHigh').textContent = data.statistics.high;
+            document.getElementById('statMedium').textContent = data.statistics.medium;
+            document.getElementById('statLow').textContent = data.statistics.low;
+            currentReport = data.report;
+            if (data.vulnerabilities.length === 0) {
+                resultsContent.innerHTML = `<div class="success-state"><div class="success-icon"><i class="fas fa-check"></i></div><h3>Secure!</h3><p>No vulnerabilities detected ✨</p></div>`;
+                showToast('Success', 'No vulnerabilities detected!', 'success');
+            } else {
+                resultsContent.innerHTML = `<div class="vulnerability-list">${data.vulnerabilities.map(vuln => `
+                    <div class="vuln-item ${vuln.severity.toLowerCase()}">
+                        <div class="vuln-header">
+                            <div class="vuln-type"><i class="fas ${getSeverityIcon(vuln.severity)}"></i> ${vuln.type}</div>
+                            <span class="severity-badge ${vuln.severity.toLowerCase()}">${vuln.severity}</span>
+                        </div>
+                        <div class="vuln-line">Line ${vuln.line}</div>
+                        <div class="vuln-description">${vuln.description}</div>
+                        <div class="vuln-suggestion"><strong>💡 Suggestion:</strong> ${vuln.suggestion}</div>
+                    </div>`).join('')}</div>`;
+                showToast('Analysis Complete', `Found ${data.vulnerabilities.length} issues`, 'warning');
+            }
+        }
+
+        function displayTokenizerResults(data) {
+            const resultsContent = document.getElementById('resultsContent');
+            document.getElementById('statsCards').style.display = 'none';
+            resultsContent.innerHTML = `<div style="margin-bottom: 1rem;"><strong>Total Tokens:</strong> ${data.total}</div><div class="vulnerability-list">${data.tokens.map(token => `
+                <div class="vuln-item" style="border-color: var(--primary);">
+                    <div class="vuln-header">
+                        <div class="vuln-type"><i class="fas fa-code"></i> ${token.type}</div>
+                        <span class="severity-badge" style="background: rgba(0, 245, 255, 0.2); color: var(--primary);">Line ${token.line}</span>
+                    </div>
+                    <div class="vuln-description" style="font-family: 'JetBrains Mono', monospace;">"${token.value}"</div>
+                </div>`).join('')}</div>`;
+            showToast('Tokenization Complete', `Generated ${data.total} tokens`, 'success');
+        }
+
+        function displayMetricsResults(data) {
+            const resultsContent = document.getElementById('resultsContent');
+            document.getElementById('statsCards').style.display = 'none';
+            const m = data.metrics;
+            resultsContent.innerHTML = `
+                <div class="stats-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div class="stat-card"><div class="stat-card-icon total"><i class="fas fa-file-alt"></i></div><span class="stat-card-value">${m.total_lines}</span><span class="stat-card-label">Total Lines</span></div>
+                    <div class="stat-card"><div class="stat-card-icon high"><i class="fas fa-code"></i></div><span class="stat-card-value">${m.code_lines}</span><span class="stat-card-label">Code Lines</span></div>
+                    <div class="stat-card"><div class="stat-card-icon medium"><i class="fas fa-comment"></i></div><span class="stat-card-value">${m.comment_lines}</span><span class="stat-card-label">Comment Lines</span></div>
+                    <div class="stat-card"><div class="stat-card-icon low"><i class="fas fa-minus"></i></div><span class="stat-card-value">${m.blank_lines}</span><span class="stat-card-label">Blank Lines</span></div>
+                    <div class="stat-card"><div class="stat-card-icon" style="background: linear-gradient(135deg, #00f5ff, #7c3aed);"><i class="fas fa-puzzle-piece"></i></div><span class="stat-card-value">${m.total_tokens}</span><span class="stat-card-label">Total Tokens</span></div>
+                    <div class="stat-card"><div class="stat-card-icon" style="background: linear-gradient(135deg, #f472b6, #ec4899);"><i class="fas fa-function"></i></div><span class="stat-card-value">${m.function_calls}</span><span class="stat-card-label">Function Calls</span></div>
+                </div>`;
+            showToast('Metrics Calculated', 'Successfully generated', 'success');
+        }
+
+        function getSeverityIcon(severity) {
+            switch(severity.toUpperCase()) {
+                case 'HIGH': return 'fa-exclamation-circle';
+                case 'MEDIUM': return 'fa-exclamation-triangle';
+                case 'LOW': return 'fa-info-circle';
+                default: return 'fa-question-circle';
+            }
+        }
+
+        function clearEditor() {
+            editor.setValue('');
+            document.getElementById('statsCards').style.display = 'none';
+            document.getElementById('resultsContent').innerHTML = `<div class="results-placeholder"><i class="fas fa-shield-alt"></i><h3>Ready to Analyze</h3><p>Paste your code and click "Analyze"</p></div>`;
+            currentReport = '';
+            showToast('Cleared', 'Editor cleared', 'success');
+        }
+
+        async function loadExample(type) {
+            showLoading(true);
+            try {
+                const response = await fetch('/examples');
+                const examples = await response.json();
+                editor.setValue(examples[type]);
+                showToast('Example Loaded', `Loaded ${type} example`, 'success');
+                setTimeout(() => { selectTool('analyzer'); analyzeCode(); }, 500);
+            } catch (error) {
+                showToast('Error', 'Failed to load example', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                editor.setValue(e.target.result);
+                showToast('File Loaded', `Loaded ${file.name}`, 'success');
+            };
+            reader.readAsText(file);
+        }
+
+        async function downloadReport() {
+            if (!currentReport) {
+                showToast('Error', 'No report to download', 'error');
+                return;
+            }
+            try {
+                const response = await fetch('/download-report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ report: currentReport })
+                });
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `security_report_${Date.now()}.txt`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                }
+            } catch (error) {
+                showToast('Error', 'Download failed', 'error');
+            }
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').classList.toggle('active', show);
+        }
+
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const icons = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-triangle' };
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div class="toast-icon"><i class="fas ${icons[type]}"></i></div>
+                <div class="toast-message">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-text">${message}</div>
+                </div>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
